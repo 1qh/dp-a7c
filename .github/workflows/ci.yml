@@ -1,0 +1,25 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  maps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: every map loads and carries a non-empty mask
+        run: |
+          pip install -q numpy
+          python3 - <<'EOF'
+          import glob, numpy as np
+          files = sorted(glob.glob("maps/*.npz"))
+          assert len(files) == 3, files
+          for f in files:
+              z = np.load(f)
+              n = int(np.count_nonzero(z["mask"]))
+              assert n > 0, f
+              print(f, n)
+          EOF
